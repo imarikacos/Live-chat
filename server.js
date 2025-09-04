@@ -6,8 +6,14 @@ const admin = require("firebase-admin");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(cors());
+// ✅ Allow only your Netlify frontend
+const allowedOrigin = "https://your-frontend-app.netlify.app";
+app.use(
+  cors({
+    origin: allowedOrigin,
+  })
+);
+
 app.use(bodyParser.json());
 
 // Load Firebase credentials from environment variable
@@ -28,7 +34,9 @@ app.post("/send-message", async (req, res) => {
     const { text, sender } = req.body;
 
     if (!text || !sender) {
-      return res.status(400).send({ success: false, error: "Text and sender are required" });
+      return res
+        .status(400)
+        .send({ success: false, error: "Text and sender are required" });
     }
 
     const newMessage = {
@@ -47,7 +55,10 @@ app.post("/send-message", async (req, res) => {
 // ✅ Route: Get all messages
 app.get("/messages", async (req, res) => {
   try {
-    const snapshot = await db.collection("messages").orderBy("timestamp", "asc").get();
+    const snapshot = await db
+      .collection("messages")
+      .orderBy("timestamp", "asc")
+      .get();
 
     const messages = snapshot.docs.map((doc) => ({
       id: doc.id,
